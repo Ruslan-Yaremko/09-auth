@@ -1,6 +1,6 @@
 
 export interface Note {
-  id: string;
+ _id: string;
   title: string;
   content: string;
   tag: string;
@@ -20,3 +20,9 @@ export type NoteTag =
   | "Personal"
   | "Meeting"
   | "Shopping";
+
+  export interface CreateNoteRequest {
+  title: string;
+  content: string;
+  tag: NoteTag;
+}
