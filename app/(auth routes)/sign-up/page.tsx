@@ -1,60 +1,83 @@
-'use client';
+"use client";
 
-import { useState, type FormEvent } from 'react';
-import { useRouter } from 'next/navigation';
-import { register } from '@/lib/api/clientApi';
-import useAuthStore from '@/lib/store/authStore';
-import css from './page.module.css';
+import { useState, type FormEvent } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { register, getMe } from "@/lib/api/clientApi";
+import useAuthStore from "@/lib/store/authStore";
 
 export default function SignUpPage() {
   const router = useRouter();
   const setUser = useAuthStore((state) => state.setUser);
 
-  const [error, setError] = useState('');
+  const [username, setUsername] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setError('');
-
-    const formData = new FormData(event.currentTarget);
+    setError("");
+    setIsLoading(true);
 
     try {
-      const user = await register({
-        email: formData.get('email') as string,
-        password: formData.get('password') as string,
-      });
+      await register(username, email, password);
+      const user = await getMe();
 
       setUser(user);
-      router.push('/profile');
+      router.replace("/notes");
       router.refresh();
     } catch {
-      setError('Registration failed. Please try again.');
+      setError("Не вдалося зареєструватися. Перевірте введені дані.");
+    } finally {
+      setIsLoading(false);
     }
-  };
+  }
 
   return (
-    <main className={css.mainContent}>
-      <h1 className={css.formTitle}>Sign up</h1>
+    <main>
+      <h1>Sign up</h1>
 
-      <form className={css.form} onSubmit={handleSubmit}>
-        <div className={css.formGroup}>
-          <label htmlFor="email">Email</label>
-          <input id="email" type="email" name="email" className={css.input} required />
-        </div>
+      <form onSubmit={handleSubmit}>
+        <label htmlFor="username">Username</label>
+        <input
+          id="username"
+          type="text"
+          value={username}
+          onChange={(event) => setUsername(event.target.value)}
+          required
+        />
 
-        <div className={css.formGroup}>
-          <label htmlFor="password">Password</label>
-          <input id="password" type="password" name="password" className={css.input} required />
-        </div>
+        <label htmlFor="email">Email</label>
+        <input
+          id="email"
+          type="email"
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+          required
+        />
 
-        <div className={css.actions}>
-          <button type="submit" className={css.submitButton}>
-            Register
-          </button>
-        </div>
+        <label htmlFor="password">Password</label>
+        <input
+          id="password"
+          type="password"
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
+          minLength={8}
+          required
+        />
 
-        {error && <p className={css.error}>{error}</p>}
+        {error && <p role="alert">{error}</p>}
+
+        <button type="submit" disabled={isLoading}>
+          {isLoading ? "Signing up..." : "Sign up"}
+        </button>
       </form>
+
+      <p>
+        Already have an account? <Link href="/sign-in">Sign in</Link>
+      </p>
     </main>
   );
 }

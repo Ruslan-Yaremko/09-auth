@@ -1,26 +1,48 @@
-import { fetchNoteById } from "@/lib/api/serverApi";
-import Link from "next/link";
-import css from "./NoteDetailsPage.module.css";
+import type { Metadata } from "next";
+import { fetchNoteById } from "@/lib/api/note";
 
-interface NoteDetailsProps {
-  params: Promise<{ id: string }>;
+type Props = {
+  params: Promise<{
+    id: string;
+  }>;
+};
+
+export async function generateMetadata({
+  params,
+}: Props): Promise<Metadata> {
+  const { id } = await params;
+  const note = await fetchNoteById(id);
+
+  const title = `${note.title} | NoteHub`;
+  const description = note.content.slice(0, 160);
+
+  return {
+    title,
+    description,
+    openGraph: {
+      title,
+      description,
+      url: `https://notehub.com/notes/${id}`,
+      images: [
+        {
+          url: "https://ac.goit.global/fullstack/react/notehub-og-meta.jpg",
+          width: 1200,
+          height: 630,
+          alt: note.title,
+        },
+      ],
+    },
+  };
 }
 
-export default async function NoteDetailsPage({
-  params,
-}: NoteDetailsProps) {
+export default async function NoteDetails({ params }: Props) {
   const { id } = await params;
   const note = await fetchNoteById(id);
 
   return (
-    <main className={css.mainContent}>
-      <div className={css.note}>
-        <h1>{note.title}</h1>
-        <p>{note.content}</p>
-        <span>{note.tag}</span>
-      </div>
-
-      <Link href="/notes">Back to notes</Link>
+    <main>
+      <h1>{note.title}</h1>
+      <p>{note.content}</p>
     </main>
   );
 }

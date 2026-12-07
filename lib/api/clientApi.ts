@@ -1,81 +1,85 @@
-import api from './api';
-import type { Note } from '@/types/note';
-import type { User } from '@/types/user';
+import api from "./api";
+import type { Note, NoteFormValues } from "@/types/note";
+import type { FetchNotesResponse } from "@/types/api";
 
-interface AuthRequest {
-  email: string;
-  password: string;
-}
-
-interface CreateNoteRequest {
-  title: string;
-  content: string;
-  tag: Note['tag'];
-}
-
-interface FetchNotesParams {
-  search?: string;
+export interface FetchNotesParams {
   page?: number;
   perPage?: number;
+  search?: string;
   tag?: string;
 }
 
-interface UpdateUserRequest {
-  username: string;
-}
+export async function fetchNotes(
+  params: FetchNotesParams = {},
+): Promise<FetchNotesResponse> {
+  const { data } = await api.get<FetchNotesResponse>("/notes", {
+    params: {
+      page: params.page ?? 1,
+      perPage: params.perPage ?? 12,
+      search: params.search ?? "",
+      ...(params.tag && params.tag !== "all"
+        ? { tag: params.tag }
+        : {}),
+    },
+  });
 
-// Notes
-
-export async function fetchNotes(params?: FetchNotesParams) {
-  const { data } = await api.get<Note[]>('/notes', { params });
   return data;
 }
 
-export async function fetchNoteById(id: string) {
+export async function fetchNoteById(id: string): Promise<Note> {
   const { data } = await api.get<Note>(`/notes/${id}`);
   return data;
 }
 
-export async function createNote(note: CreateNoteRequest) {
-  const { data } = await api.post<Note>('/notes', note);
+export async function createNote(
+  note: NoteFormValues,
+): Promise<Note> {
+  const { data } = await api.post<Note>("/notes", note);
   return data;
 }
 
-export async function deleteNote(id: string) {
+export async function deleteNote(id: string): Promise<Note> {
   const { data } = await api.delete<Note>(`/notes/${id}`);
   return data;
 }
 
-// Authentication
-
-export async function register(credentials: AuthRequest) {
-  const { data } = await api.post<User>('/auth/register', credentials);
+export async function getMe() {
+  const { data } = await api.get("/users/me");
   return data;
 }
 
-export async function login(credentials: AuthRequest) {
-  const { data } = await api.post<User>('/auth/login', credentials);
+export async function updateMe(username: string) {
+  const { data } = await api.patch("/users/me", { username });
+  return data;
+}
+
+export async function register(
+  username: string,
+  email: string,
+  password: string,
+) {
+  const { data } = await api.post("/auth/register", {
+    username,
+    email,
+    password,
+  });
+  return data;
+}
+
+export async function login(email: string, password: string) {
+  const { data } = await api.post("/auth/login", {
+    email,
+    password,
+  });
   return data;
 }
 
 export async function logout() {
-  const { data } = await api.post('/auth/logout');
+  const { data } = await api.post("/auth/logout");
   return data;
 }
 
 export async function checkSession() {
-  const { data } = await api.get<User | null>('/auth/session');
-  return data;
-}
-
-// User
-
-export async function getMe() {
-  const { data } = await api.get<User>('/users/me');
-  return data;
-}
-
-export async function updateMe(userData: UpdateUserRequest) {
-  const { data } = await api.patch<User>('/users/me', userData);
+  const { data } = await api.get("/auth/session");
   return data;
 }

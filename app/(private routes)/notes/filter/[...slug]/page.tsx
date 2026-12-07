@@ -1,35 +1,75 @@
-import { fetchNotes } from "@/lib/api/serverApi";
-import Link from "next/link";
+import type { Metadata } from "next";
+import {
+  dehydrate,
+  HydrationBoundary,
+  QueryClient,
+} from "@tanstack/react-query";
 
-interface FilterSlugProps {
-  params: Promise<{ slug: string[] }>;
+import { fetchNotes } from "@/lib/api";
+import Notes from "@/components/Notes/Notes.client";
+
+interface NotesPageProps {
+  params: Promise<{
+    slug: string[];
+  }>;
 }
 
-export default async function FilterSlugPage({
+export async function generateMetadata({
   params,
-}: FilterSlugProps) {
+}: NotesPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const tag = slug[0];
+  const tag = slug?.[0] ?? "all";
 
-  const notes = await fetchNotes({
-    page: 1,
-    perPage: 12,
-    tag,
+  const title =
+    tag === "all"
+      ? "All notes | NoteHub"
+      : `${tag} notes | NoteHub`;
+
+  const description =
+    tag === "all"
+      ? "Browse all your notes in NoteHub."
+      : `Browse your notes filtered by ${tag} in NoteHub.`;
+
+  return {
+    title,
+    description,
+    openGraph: {
+      title,
+      description,
+      url: "https://notehub.com/",
+      images: [
+        {
+          url: "https://ac.goit.global/fullstack/react/notehub-og-meta.jpg",
+          width: 1200,
+          height: 630,
+          alt: "NoteHub",
+        },
+      ],
+    },
+  };
+}
+
+export default async function NotesPage({ params }: NotesPageProps) {
+  const { slug } = await params;
+  const tag = slug?.[0] ?? "all";
+
+  const queryClient = new QueryClient();
+
+  await queryClient.prefetchQuery({
+    queryKey: ["notes", 1, "", tag],
+    queryFn: () =>
+      fetchNotes({
+        page: 1,
+        search: "",
+        tag: tag === "all" ? undefined : tag,
+      }),
   });
 
   return (
-    <main>
-      <h1>Notes: {tag}</h1>
-
-      <ul>
-        {notes.map((note) => (
-          <li key={note._id}>
-            <Link href={`/notes/${note._id}`}>
-              {note.title}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </main>
+    <HydrationBoundary state={dehydrate(queryClient)}>
+      <main>
+        <Notes tag={tag} />
+      </main>
+    </HydrationBoundary>
   );
 }

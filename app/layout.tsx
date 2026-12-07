@@ -1,8 +1,8 @@
+
 import type { Metadata } from 'next';
 import { Roboto } from 'next/font/google';
 import './globals.css';
 import QueryProvider from '@/components/QueryProvider/QueryProvider';
-import AuthProvider from '@/components/AuthProvider/AuthProvider';
 
 const roboto = Roboto({
   weight: ['400', '500', '700'],
@@ -30,7 +30,6 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({
-
   children,
 }: Readonly<{
   children: React.ReactNode;
@@ -38,9 +37,7 @@ export default function RootLayout({
   return (
     <html lang="uk">
       <body className={roboto.variable}>
-        <AuthProvider>
-          <QueryProvider>{children}</QueryProvider>
-        </AuthProvider>
+        <QueryProvider>{children}</QueryProvider>
       </body>
     </html>
   );
