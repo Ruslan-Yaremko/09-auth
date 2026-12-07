@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { login, getMe } from "@/lib/api/clientApi";
+import { login } from "@/lib/api/clientApi";
 import useAuthStore from "@/lib/store/authStore";
 
 export default function SignInPage() {
@@ -21,8 +21,7 @@ export default function SignInPage() {
     setIsLoading(true);
 
     try {
-      await login({ email, password });
-      const user = await getMe();
+      const user = await login({ email, password });
 
       setUser(user);
       router.replace("/profile");

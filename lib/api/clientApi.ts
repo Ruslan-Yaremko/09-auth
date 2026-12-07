@@ -75,11 +75,10 @@ export async function register(
 
 export async function login(
   credentials: AuthCredentials,
-): Promise<unknown> {
-  const { data } = await api.post("/auth/login", credentials);
+): Promise<User> {
+  const { data } = await api.post<User>("/auth/login", credentials);
   return data;
 }
-
 export async function logout(): Promise<unknown> {
   const { data } = await api.post("/auth/logout");
   return data;

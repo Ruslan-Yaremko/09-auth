@@ -1,9 +1,8 @@
 
-import "server-only";
-
 import { cookies } from "next/headers";
-import axios, { type AxiosResponse } from "axios";
+import type { AxiosResponse } from "axios";
 
+import api from "./api";
 import type { Note } from "@/types/note";
 import type { FetchNotesResponse } from "@/types/api";
 import type { User } from "@/types/user";
@@ -15,24 +14,15 @@ export interface FetchNotesParams {
   tag?: string;
 }
 
-const API_URL = `${process.env.NEXT_PUBLIC_API_URL}/api`;
-
-async function getServerApi() {
+async function getCookieHeader(): Promise<string> {
   const cookieStore = await cookies();
-
-  return axios.create({
-    baseURL: API_URL,
-    headers: {
-      Cookie: cookieStore.toString(),
-    },
-    withCredentials: true,
-  });
+  return cookieStore.toString();
 }
 
 export async function fetchNotes(
   params: FetchNotesParams = {},
 ): Promise<FetchNotesResponse> {
-  const api = await getServerApi();
+  const cookieHeader = await getCookieHeader();
 
   const { data } = await api.get<FetchNotesResponse>("/notes", {
     params: {
@@ -42,6 +32,9 @@ export async function fetchNotes(
       ...(params.tag && params.tag !== "all"
         ? { tag: params.tag }
         : {}),
+    },
+    headers: {
+      Cookie: cookieHeader,
     },
   });
 
@@ -57,18 +50,35 @@ export async function fetchNotesServer(
 export async function fetchNoteByIdServer(
   id: string,
 ): Promise<Note> {
-  const api = await getServerApi();
-  const { data } = await api.get<Note>(`/notes/${id}`);
+  const cookieHeader = await getCookieHeader();
+
+  const { data } = await api.get<Note>(`/notes/${id}`, {
+    headers: {
+      Cookie: cookieHeader,
+    },
+  });
+
   return data;
 }
 
-export async function checkSession(): Promise<AxiosResponse> {
-  const api = await getServerApi();
-  return api.get("/auth/session");
+export async function checkSession(
+  cookieHeader?: string,
+): Promise<AxiosResponse> {
+  const headers = cookieHeader
+    ? { Cookie: cookieHeader }
+    : { Cookie: await getCookieHeader() };
+
+  return api.get("/auth/session", { headers });
 }
 
 export async function getMe(): Promise<User> {
-  const api = await getServerApi();
-  const { data } = await api.get<User>("/users/me");
+  const cookieHeader = await getCookieHeader();
+
+  const { data } = await api.get<User>("/users/me", {
+    headers: {
+      Cookie: cookieHeader,
+    },
+  });
+
   return data;
 }
