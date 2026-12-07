@@ -10,7 +10,6 @@ export default function SignUpPage() {
   const router = useRouter();
   const setUser = useAuthStore((state) => state.setUser);
 
-  const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -22,11 +21,11 @@ export default function SignUpPage() {
     setIsLoading(true);
 
     try {
-      await register(username, email, password);
+      await register({ email, password });
       const user = await getMe();
 
       setUser(user);
-      router.replace("/notes");
+      router.replace("/profile");
       router.refresh();
     } catch {
       setError("Не вдалося зареєструватися. Перевірте введені дані.");
@@ -40,18 +39,10 @@ export default function SignUpPage() {
       <h1>Sign up</h1>
 
       <form onSubmit={handleSubmit}>
-        <label htmlFor="username">Username</label>
-        <input
-          id="username"
-          type="text"
-          value={username}
-          onChange={(event) => setUsername(event.target.value)}
-          required
-        />
-
         <label htmlFor="email">Email</label>
         <input
           id="email"
+          name="email"
           type="email"
           value={email}
           onChange={(event) => setEmail(event.target.value)}
@@ -61,6 +52,7 @@ export default function SignUpPage() {
         <label htmlFor="password">Password</label>
         <input
           id="password"
+          name="password"
           type="password"
           value={password}
           onChange={(event) => setPassword(event.target.value)}

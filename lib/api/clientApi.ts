@@ -1,12 +1,23 @@
+import type { AxiosResponse } from "axios";
 import api from "./api";
 import type { Note, NoteFormValues } from "@/types/note";
 import type { FetchNotesResponse } from "@/types/api";
+import type { User } from "@/types/user";
 
 export interface FetchNotesParams {
   page?: number;
   perPage?: number;
   search?: string;
   tag?: string;
+}
+
+export interface AuthCredentials {
+  email: string;
+  password: string;
+}
+
+export interface UpdateUserParams {
+  username: string;
 }
 
 export async function fetchNotes(
@@ -43,43 +54,37 @@ export async function deleteNote(id: string): Promise<Note> {
   return data;
 }
 
-export async function getMe() {
-  const { data } = await api.get("/users/me");
+export async function getMe(): Promise<User> {
+  const { data } = await api.get<User>("/users/me");
   return data;
 }
 
-export async function updateMe(username: string) {
-  const { data } = await api.patch("/users/me", { username });
+export async function updateMe(
+  params: UpdateUserParams,
+): Promise<User> {
+  const { data } = await api.patch<User>("/users/me", params);
   return data;
 }
 
 export async function register(
-  username: string,
-  email: string,
-  password: string,
-) {
-  const { data } = await api.post("/auth/register", {
-    username,
-    email,
-    password,
-  });
+  credentials: AuthCredentials,
+): Promise<unknown> {
+  const { data } = await api.post("/auth/register", credentials);
   return data;
 }
 
-export async function login(email: string, password: string) {
-  const { data } = await api.post("/auth/login", {
-    email,
-    password,
-  });
+export async function login(
+  credentials: AuthCredentials,
+): Promise<unknown> {
+  const { data } = await api.post("/auth/login", credentials);
   return data;
 }
 
-export async function logout() {
+export async function logout(): Promise<unknown> {
   const { data } = await api.post("/auth/logout");
   return data;
 }
 
-export async function checkSession() {
-  const { data } = await api.get("/auth/session");
-  return data;
+export async function checkSession(): Promise<AxiosResponse> {
+  return api.get("/auth/session");
 }

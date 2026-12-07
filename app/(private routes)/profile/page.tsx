@@ -1,29 +1,30 @@
-"use client";
-
-import { useEffect, useState } from "react";
+import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
-import { getMe } from "@/lib/api/clientApi";
-import type { User } from "@/types/user";
+import { getMe } from "@/lib/api/serverApi";
 
-export default function ProfilePage() {
-  const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
+export const metadata: Metadata = {
+  title: "Profile | NoteHub",
+  description: "Your NoteHub profile",
+};
 
-  useEffect(() => {
-    getMe()
-      .then(setUser)
-      .catch(console.error)
-      .finally(() => setLoading(false));
-  }, []);
-
-  if (loading) return <p>Loading profile...</p>;
-  if (!user) return <p>Could not load profile.</p>;
+export default async function ProfilePage() {
+  const user = await getMe();
 
   return (
     <main>
       <h1>Profile</h1>
+
+      <Image
+        src={user.avatar || "/default-avatar.png"}
+        alt="User avatar"
+        width={120}
+        height={120}
+      />
+
       <p>Username: {user.username}</p>
       <p>Email: {user.email}</p>
+
       <Link href="/profile/edit">Edit profile</Link>
     </main>
   );

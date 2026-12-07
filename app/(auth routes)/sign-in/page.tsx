@@ -21,11 +21,11 @@ export default function SignInPage() {
     setIsLoading(true);
 
     try {
-      await login(email, password);
+      await login({ email, password });
       const user = await getMe();
 
       setUser(user);
-      router.replace("/notes");
+      router.replace("/profile");
       router.refresh();
     } catch {
       setError("Не вдалося увійти. Перевірте email і пароль.");
@@ -42,6 +42,7 @@ export default function SignInPage() {
         <label htmlFor="email">Email</label>
         <input
           id="email"
+          name="email"
           type="email"
           value={email}
           onChange={(event) => setEmail(event.target.value)}
@@ -51,6 +52,7 @@ export default function SignInPage() {
         <label htmlFor="password">Password</label>
         <input
           id="password"
+          name="password"
           type="password"
           value={password}
           onChange={(event) => setPassword(event.target.value)}
