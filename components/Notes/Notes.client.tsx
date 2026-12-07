@@ -7,7 +7,7 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
-import { deleteNote, fetchNotes } from "@/lib/api";
+import { deleteNote, fetchNotes } from "@/lib/api/clientApi";
 import type { Note } from "@/types/note";
 import styles from "./Notes.module.css";
 
